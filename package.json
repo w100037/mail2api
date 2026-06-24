@@ -1,0 +1,24 @@
+{
+  "name": "2925-email-service",
+  "version": "1.0.0",
+  "description": "Multi-account 2925 email IMAP service with REST API",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/**/*.test.js"
+  },
+  "keywords": ["imap", "email", "2925mail", "api"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "imap": "^0.8.19",
+    "mailparser": "^3.6.5",
+    "sql.js": "^1.10.3",
+    "dotenv": "^16.4.5",
+    "node-cron": "^3.0.3",
+    "winston": "^3.11.0"
+  }
+}

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通用邮箱管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-cream: #F7F4EF;
+            --surface: #FFFFFF;
+            --border: #E7E1D7;
+            --text: #1F2421;
+            --text-muted: #5C635D;
+            --accent: #C4612F;
+            --accent-hover: #A94E22;
+            --accent-light: #F2E3D6;
+            --success: #2D7A3E;
+            --danger: #B91C1C;
+            --warning: #D97706;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 300;
+            background: var(--bg-cream);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0.5rem 0;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+
+        h1 .accent {
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 400;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text);
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 400;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 999px;
+            border: none;
+            font-size: 0.875rem;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #D5CFC5;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            font-weight: 400;
+        }
+
+        .form-label .required {
+            color: var(--danger);
+            margin-left: 0.25rem;
+        }
+
+        .form-label .optional {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 300;
+            margin-left: 0.5rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: var(--bg-cream);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-input.error {
+            border-color: var(--danger);
+        }
+
+        .form-error {
+            color: var(--danger);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .form-error.show {
+            display: block;
+        }
+
+        .form-hint {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+        }
+
+        .test-result {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        .test-result.fade-out {
+            animation: fadeOut 0.5s ease-out forwards;
+        }
+
+        .test-result.show {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .test-result.success {
+            background: #D1FAE5;
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .test-result.error {
+            background: #FEE2E2;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            cursor: pointer;
+        }
+
+        .test-result .close-icon {
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            margin-left: 1rem;
+        }
+
+        .test-result .close-icon:hover {
+            opacity: 1;
+        }
+
+        .loading-indicator {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .loading-indicator.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: var(--bg-cream);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: #D1FAE5;
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: #FEE2E2;
+            color: var(--danger);
+        }
+
+        .badge-unread {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .email-preview {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-cream);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .email-body {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <span class="eyebrow">通用 IMAP 管理</span>
+            <h1>邮箱<span class="accent">管理系统</span></h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 统计卡片 -->
+        <div class="stats-grid" id="stats">
+            <div class="stat-card">
+                <div class="stat-label">总账号数</div>
+                <div class="stat-value" id="totalAccounts">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">启用账号</div>
+                <div class="stat-value" id="enabledAccounts">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">总邮件数</div>
+                <div class="stat-value" id="totalEmails">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">未读邮件</div>
+                <div class="stat-value" id="unreadEmails">-</div>
+            </div>
+        </div>
+
+        <!-- 标签页 -->
+        <div class="tabs">
+            <button class="tab active" data-tab="accounts">账号管理</button>
+            <button class="tab" data-tab="emails">邮件列表</button>
+        </div>
+
+        <!-- 账号管理 -->
+        <div class="tab-content active" id="accounts-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">邮箱账号</h2>
+                    <button class="btn btn-primary" onclick="showAddAccountModal()">添加账号</button>
+                </div>
+                <table id="accountsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>显示名称</th>
+                            <th>邮箱地址</th>
+                            <th>IMAP服务器</th>
+                            <th>状态</th>
+                            <th>邮件数</th>
+                            <th>最后同步</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accountsBody">
+                        <tr>
+                            <td colspan="8" class="loading">加载中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 邮件列表 -->
+        <div class="tab-content" id="emails-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">邮件列表</h2>
+                    <button class="btn btn-secondary btn-sm" onclick="loadEmails()">刷新</button>
+                </div>
+
+                <!-- 筛选器 -->
+                <div class="filters">
+                    <div class="form-group">
+                        <label class="form-label">账号</label>
+                        <select class="form-select" id="filterAccount" onchange="loadEmails()">
+                            <option value="">全部账号</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">发件人</label>
+                        <input type="text" class="form-input" id="filterFrom" placeholder="搜索发件人" onchange="loadEmails()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">主题</label>
+                        <input type="text" class="form-input" id="filterSubject" placeholder="搜索主题" onchange="loadEmails()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">状态</label>
+                        <select class="form-select" id="filterRead" onchange="loadEmails()">
+                            <option value="">全部</option>
+                            <option value="false">未读</option>
+                            <option value="true">已读</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table id="emailsTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">状态</th>
+                            <th>发件人</th>
+                            <th>主题</th>
+                            <th>日期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="emailsBody">
+                        <tr>
+                            <td colspan="5" class="loading">加载中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加账号模态框 -->
+    <div class="modal" id="addAccountModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">添加邮箱账号</h3>
+                <button class="close-btn" onclick="closeAddAccountModal()">&times;</button>
+            </div>
+            <form id="addAccountForm" onsubmit="addAccount(event)">
+                <div class="form-group">
+                    <label class="form-label">邮箱地址<span class="required">*</span></label>
+                    <input type="email" class="form-input" id="newAccountEmail" placeholder="user@example.com" required>
+                    <div class="form-error" id="errorEmail"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">认证用户名<span class="required">*</span></label>
+                    <input type="text" class="form-input" id="newAccountUsername" placeholder="默认与邮箱地址相同">
+                    <div class="form-hint">若邮件服务商要求使用不同的登录名，请在此填写</div>
+                    <div class="form-error" id="errorUsername"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">密码<span class="required">*</span></label>
+                    <input type="password" class="form-input" id="newAccountPassword" placeholder="邮箱密码" required>
+                    <div class="form-error" id="errorPassword"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">IMAP服务器地址<span class="required">*</span></label>
+                    <input type="text" class="form-input" id="newAccountHost" placeholder="imap.example.com" required>
+                    <div class="form-hint">仅输入域名或IP地址，不要包含协议头（如 https:// 或 imap://）</div>
+                    <div class="form-error" id="errorHost"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">端口号<span class="required">*</span></label>
+                        <input type="number" class="form-input" id="newAccountPort" placeholder="993" value="993" min="1" max="65535" required>
+                        <div class="form-error" id="errorPort"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">连接安全类型<span class="required">*</span></label>
+                        <select class="form-select" id="newAccountSecurity" required>
+                            <option value="SSL/TLS">SSL/TLS</option>
+                            <option value="STARTTLS">STARTTLS</option>
+                        </select>
+                        <div class="form-error" id="errorSecurity"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">账号显示名称<span class="optional">(可选)</span></label>
+                    <input type="text" class="form-input" id="newAccountDisplayName" placeholder="未填写时使用邮箱地址前缀">
+                    <div class="form-error" id="errorDisplayName"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">轮询间隔覆盖<span class="optional">(可选，单位：分钟)</span></label>
+                    <input type="number" class="form-input" id="newAccountPollInterval" placeholder="留空则使用全局默认间隔" min="1">
+                    <div class="form-hint">为此账号单独设置邮件检查频率，留空则使用全局配置</div>
+                    <div class="form-error" id="errorPollInterval"></div>
+                </div>
+
+                <div id="testResult" class="test-result"></div>
+                <div id="loadingIndicator" class="loading-indicator">
+                    <div class="spinner"></div>
+                    <span>正在验证连接，请稍候</span>
+                </div>
+
+                <div class="button-group" style="margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" id="testBtn" onclick="testConnection()">测试连接</button>
+                    <button type="submit" class="btn btn-primary" id="saveBtn" disabled style="flex: 1;">保存账号</button>
+                </div>
+                <div class="form-hint" style="margin-top: 0.5rem; text-align: center;">请先完成连接测试并确保测试通过后再保存</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 邮件详情模态框 -->
+    <div class="modal" id="emailDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">邮件详情</h3>
+                <button class="close-btn" onclick="closeEmailDetailModal()">&times;</button>
+            </div>
+            <div id="emailDetailContent"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
